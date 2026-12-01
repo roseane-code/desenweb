@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% set active_page = "login" %}
+{% block title %}Entrar · PC do Treinador{% endblock %}
+{% block content %}
+
+<div class="auth-layout">
+    <section class="auth-brand" aria-labelledby="auth-brand-title">
+        <div class="auth-brand-top">
+            <span class="brand-mark brand-mark-lg">
+                <svg class="icon" aria-hidden="true"><use href="#icon-pokeball"></use></svg>
+            </span>
+            <span class="auth-brand-kicker">PC do Treinador</span>
+        </div>
+
+        <div>
+            <h1 id="auth-brand-title">Seu PC do Treinador, mais inteligente.</h1>
+            <p>Explore a Pokédex, calcule efetividades e monte o time perfeito com relatórios de sinergia.</p>
+
+            <ul class="auth-features">
+                <li>
+                    <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg></span>
+                    Pokédex completa com estatísticas base
+                </li>
+                <li>
+                    <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-calculator"></use></svg></span>
+                    Calculadora de tipos e montador de times
+                </li>
+                <li>
+                    <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg></span>
+                    Avaliação de cobertura e sinergia
+                </li>
+            </ul>
+        </div>
+
+        <p class="auth-brand-footer">Dados via PokéAPI · Python + Flask</p>
+    </section>
+
+    <section class="auth-card" aria-labelledby="auth-title">
+        <div class="auth-header">
+            <span class="auth-eyebrow">Acesso do treinador</span>
+            <h2 id="auth-title">Bem-vindo de volta</h2>
+            <p class="auth-subtitle">Entre na sua conta ou crie um novo cadastro.</p>
+        </div>
+
+        {% if not configured %}
+        <div class="warning-box" role="status">
+            <svg class="icon" aria-hidden="true"><use href="#icon-alert-triangle"></use></svg>
+            <span>SMTP não configurado. O envio do e-mail de verificação não funcionará até configurar o arquivo <strong>.env</strong>.</span>
+        </div>
+        {% endif %}
+
+        <div class="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+            <button type="button" class="auth-tab" id="tab-login" role="tab" aria-selected="true" aria-controls="panel-login" data-auth-tab="login">
+                Entrar
+            </button>
+            <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false" aria-controls="panel-register" tabindex="-1" data-auth-tab="register">
+                Criar conta
+            </button>
+        </div>
+
+        <div id="panel-login" class="auth-panel" role="tabpanel" aria-labelledby="tab-login">
+            <form method="POST" action="{{ url_for('login') }}" class="login-form">
+                <div class="form-group">
+                    <label for="login-username">Nome de usuário</label>
+                    <input type="text" id="login-username" name="username" autocomplete="username" placeholder="Ex: ash" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Senha</label>
+                    <div class="password-wrap">
+                        <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Sua senha" required>
+                        <button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" data-password-toggle="login-password">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-eye"></use></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary btn-block">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-lock-keyhole"></use></svg>
+                    Entrar
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Ainda não tem conta?
+                <button type="button" class="link-button" data-auth-tab="register">Criar cadastro</button>
+            </p>
+        </div>
+
+        <div id="panel-register" class="auth-panel" role="tabpanel" aria-labelledby="tab-register" hidden>
+            <form method="POST" action="{{ url_for('register') }}" class="register-form">
+                <div class="form-group">
+                    <label for="register-username">Nome de usuário</label>
+                    <input type="text" id="register-username" name="username" autocomplete="username" placeholder="Escolha um nome de treinador" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="register-email">E-mail</label>
+                    <input type="email" id="register-email" name="email" autocomplete="email" placeholder="voce@exemplo.com" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="register-password">Senha</label>
+                        <div class="password-wrap">
+                            <input type="password" id="register-password" name="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" minlength="6" required>
+                            <button type="button" class="password-toggle" aria-label="Mostrar senha" aria-pressed="false" data-password-toggle="register-password">
+                                <svg class="icon" aria-hidden="true"><use href="#icon-eye"></use></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="register-password-confirm">Confirmar senha</label>
+                        <input type="password" id="register-password-confirm" name="password_confirm" autocomplete="new-password" placeholder="Repita a senha" minlength="6" required>
+                    </div>
+                </div>
+
+                <p class="field-hint">Use pelo menos 6 caracteres e confirme a senha antes de continuar.</p>
+
+                <button type="submit" class="btn-primary btn-block">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-user"></use></svg>
+                    Criar conta
+                </button>
+            </form>
+
+            <p class="auth-switch">
+                Já tem uma conta?
+                <button type="button" class="link-button" data-auth-tab="login">Entrar</button>
+            </p>
+        </div>
+    </section>
+</div>
+
+<script>
+(function () {
+    const tabs = Array.from(document.querySelectorAll('[role="tab"][data-auth-tab]'));
+    const panels = {
+        login: document.getElementById('panel-login'),
+        register: document.getElementById('panel-register')
+    };
+
+    function activateTab(name, focusTab) {
+        tabs.forEach(function (tab) {
+            const selected = tab.dataset.authTab === name;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            if (selected && focusTab) tab.focus();
+        });
+
+        Object.keys(panels).forEach(function (key) {
+            if (panels[key]) panels[key].hidden = key !== name;
+        });
+    }
+
+    document.querySelectorAll('[data-auth-tab]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            activateTab(button.dataset.authTab, button.getAttribute('role') === 'tab');
+        });
+    });
+
+    tabs.forEach(function (tab, index) {
+        tab.addEventListener('keydown', function (event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+            activateTab(next.dataset.authTab, true);
+        });
+    });
+
+    document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            const input = document.getElementById(button.dataset.passwordToggle);
+            if (!input) return;
+            const showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            button.setAttribute('aria-pressed', String(!showing));
+            button.setAttribute('aria-label', showing ? 'Mostrar senha' : 'Ocultar senha');
+            const use = button.querySelector('use');
+            if (use) use.setAttribute('href', showing ? '#icon-eye' : '#icon-eye-off');
+        });
+    });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,456 @@
+import sys
+import os
+from flask import Flask, render_template, request, jsonify, session, redirect, url_for, flash
+
+sys.path.insert(0, os.path.dirname(__file__))
+
+import json
+from core import (
+    init_database,
+    register_user,
+    authenticate_user,
+    verify_email_code,
+    resend_verification_code,
+    get_user_team,
+    save_team_pokemon,
+    remove_team_pokemon,
+    clear_user_team,
+    get_team_pokemon,
+    update_team_moves,
+    update_team_pokemon_metadata,
+)
+from core.database import get_connection, hash_password
+from core.email_service import send_verification_email, is_configured
+from core.pokeapi_client import get_pokemon, get_pokemon_list, get_pokemon_moves
+from core.move_service import get_move_pool_for_team_pokemon, save_team_moves, get_team_snapshot
+from core.type_chart import ALL_TYPES, calculate_effectiveness, get_defensive_multipliers
+from core.evaluator import evaluate_team, offensive_coverage, count_covered_types, defensive_synergy
+from core.team_builder import build_team
+from core.stat_style import render_stat_row, inject_stat_css, get_stat_color, calc_hp_min_max, calc_other_min_max
+
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+_FRONT_END_DIR = os.path.join(os.path.dirname(_BASE_DIR), "front end")
+
+app = Flask(
+    __name__,
+    template_folder=os.path.join(_FRONT_END_DIR, "templates"),
+    static_folder=os.path.join(_FRONT_END_DIR, "static"),
+)
+app.secret_key = os.urandom(24)
+
+init_database()
+
+
+@app.context_processor
+def inject_session_user():
+    return {
+        "is_authenticated": "username" in session,
+        "current_username": session.get("username"),
+        "get_stat_color": get_stat_color,
+    }
+
+
+def get_user_db(username):
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, username, email, is_verified FROM users WHERE username = ?", (username,))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def _team_report(evaluation):
+    synergy = evaluation.get("details", {}).get("synergy", {})
+    shared = [t for t, c in synergy.get("weaknesses", {}).items() if c >= 2]
+    resist = [t for t, c in synergy.get("resistances", {}).items() if c >= 2]
+    return shared, resist
+
+
+@app.route("/")
+def index():
+    if "username" in session:
+        return redirect(url_for("dashboard"))
+    return redirect(url_for("login"))
+
+
+@app.route("/dashboard")
+def dashboard():
+    if "username" not in session:
+        return redirect(url_for("login"))
+    return redirect(url_for("pokedex"))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if "username" in session:
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "").strip()
+        if not username or not password:
+            flash("Preencha todos os campos.", "warning")
+            return redirect(url_for("login"))
+
+        success, message, user_data = authenticate_user(username, password)
+        if success:
+            session["username"] = username
+            flash("Login realizado com sucesso!", "success")
+            return redirect(url_for("dashboard"))
+        flash(message, "error")
+        return redirect(url_for("login"))
+
+    return render_template("login.html", configured=is_configured())
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if "username" in session:
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "").strip()
+        password_confirm = request.form.get("password_confirm", "").strip()
+
+        if not username or not email or not password or not password_confirm:
+            flash("Preencha todos os campos (incluindo o e-mail).", "warning")
+            return redirect(url_for("login"))
+
+        if password != password_confirm:
+            flash("As senhas não conferem.", "error")
+            return redirect(url_for("login"))
+
+        if len(password) < 6:
+            flash("A senha deve ter pelo menos 6 caracteres.", "error")
+            return redirect(url_for("login"))
+
+        success, message, verification_code = register_user(username, email, password)
+        if not success:
+            flash(message, "error")
+            return redirect(url_for("login"))
+
+        session["verify_username"] = username
+        session["verify_email"] = email
+
+        print(f"[PC do Treinador] Código de verificação de '{username}' ({email}): {verification_code}", flush=True)
+
+        sent, email_msg = send_verification_email(email, username, verification_code)
+        if sent:
+            flash("Cadastro realizado! Digite o código enviado para o seu e-mail.", "success")
+        else:
+            flash(f"Cadastro criado, mas o e-mail não pôde ser enviado: {email_msg}", "error")
+        return redirect(url_for("verify_email"))
+
+    flash("Preencha o formulário de cadastro na tela de login.", "info")
+    return redirect(url_for("login"))
+
+
+@app.route("/verify-email", methods=["GET", "POST"])
+def verify_email():
+    username = session.get("verify_username")
+    email = session.get("verify_email")
+
+    if not username:
+        flash("Nenhum cadastro pendente de verificação.", "warning")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        code = request.form.get("code", "").strip()
+        if not code or len(code) != 6:
+            flash("Digite o código de 6 dígitos.", "warning")
+            return redirect(url_for("verify_email"))
+
+        success, message = verify_email_code(username, code)
+        if success:
+            session.pop("verify_username", None)
+            session.pop("verify_email", None)
+            flash("E-mail verificado com sucesso! Agora faça login.", "success")
+            return redirect(url_for("login"))
+        flash(message, "error")
+        return redirect(url_for("verify_email"))
+
+    return render_template("verify.html", configured=is_configured(), email=email, username=username)
+
+
+@app.route("/resend-verification", methods=["POST"])
+def resend_verification():
+    username = session.get("verify_username")
+    email = session.get("verify_email")
+
+    if not username:
+        flash("Nenhum cadastro pendente de verificação.", "warning")
+        return redirect(url_for("login"))
+
+    success, message, new_code = resend_verification_code(username)
+    if success and new_code:
+        print(f"[PC do Treinador] Novo código de verificação de '{username}' ({email}): {new_code}", flush=True)
+        sent, email_msg = send_verification_email(email, username, new_code)
+        if sent:
+            flash("Novo código enviado para o seu e-mail.", "success")
+        else:
+            flash(f"Falha ao enviar e-mail: {email_msg}", "error")
+    else:
+        flash(message, "error")
+    return redirect(url_for("verify_email"))
+
+
+@app.route("/pokedex")
+def pokedex():
+    username = session.get("username")
+    if not username:
+        return redirect(url_for("login"))
+
+    pokemon = None
+    query = request.args.get("pokemon", "").strip()
+    if query:
+        pokemon = get_pokemon(query)
+        if not pokemon:
+            flash(f"Pokémon '{query}' não encontrado na PokéAPI.", "error")
+
+    return render_template("pokedex.html", logged_in=True, pokemon=pokemon, query=query)
+
+
+@app.route("/calculator", methods=["GET", "POST"])
+def calculator():
+    if request.method == "POST":
+        atk_type = request.form.get("atk_type", "").strip()
+        def_types = request.form.getlist("def_types")
+
+        if not atk_type or not def_types:
+            flash("Selecione os tipos.", "warning")
+            return redirect(url_for("calculator"))
+
+        from core.type_chart import calculate_effectiveness as calc_mult
+        from core.stat_style import _mult_label as mult_label
+        mult = calc_mult(atk_type, def_types)
+        ml = mult_label(mult)
+
+        flash(f"{atk_type.upper()} atacando {'/'.join(t.upper() for t in def_types)}: {mult}x — {ml}", "info")
+        return redirect(url_for("calculator"))
+
+    return render_template("calculator.html", logged_in="username" in session, all_types=ALL_TYPES)
+
+
+@app.route("/builder", methods=["GET", "POST"])
+def builder():
+    built_team = None
+    evaluation = None
+    shared_weakness_types = []
+    common_resistance_types = []
+    locked_slots = [""] * 6
+    selected_types = []
+
+    if request.method == "POST":
+        locked_slots = [request.form.get(f"locked_{i}", "").strip() for i in range(6)]
+        locked = [x for x in locked_slots if x]
+        selected_types = request.form.getlist("type_filter")
+
+        team = build_team(
+            locked=locked or None,
+            type_filter=selected_types or None,
+            max_members=6,
+        )
+
+        if not team:
+            flash("Não foi possível montar um time com esses critérios.", "error")
+        else:
+            built_team = team
+            evaluation = evaluate_team(team)
+            shared_weakness_types, common_resistance_types = _team_report(evaluation)
+
+    return render_template(
+        "builder.html",
+        logged_in="username" in session,
+        all_types=ALL_TYPES,
+        built_team=built_team,
+        evaluation=evaluation,
+        shared_weakness_types=shared_weakness_types,
+        common_resistance_types=common_resistance_types,
+        locked_slots=locked_slots,
+        selected_types=selected_types,
+    )
+
+
+@app.route("/evaluator", methods=["GET", "POST"])
+def evaluator():
+    team = None
+    evaluation = None
+    shared_weakness_types = []
+    common_resistance_types = []
+    names = []
+
+    if request.method == "POST":
+        names = [request.form.get(f"eval_{i}", "").strip() for i in range(6)]
+        names_filtered = [n for n in names if n]
+
+        if len(names_filtered) < 6:
+            flash(f"Informe exatamente 6 Pokémon. Atualmente: {len(names_filtered)}.", "warning")
+        else:
+            collected = []
+            seen_ids = set()
+            error_flag = False
+
+            for name in names_filtered:
+                pokemon = get_pokemon(name)
+                if not pokemon:
+                    flash(f"Pokémon '{name}' não encontrado na PokéAPI.", "error")
+                    error_flag = True
+                    break
+                if pokemon["id"] in seen_ids:
+                    flash(f"Pokémon '{name}' já foi adicionado.", "warning")
+                    error_flag = True
+                    break
+                seen_ids.add(pokemon["id"])
+                collected.append(pokemon)
+
+            if not error_flag:
+                team = collected
+                evaluation = evaluate_team(team)
+                shared_weakness_types, common_resistance_types = _team_report(evaluation)
+
+    return render_template(
+        "evaluator.html",
+        logged_in="username" in session,
+        all_types=ALL_TYPES,
+        team=team,
+        evaluation=evaluation,
+        shared_weakness_types=shared_weakness_types,
+        common_resistance_types=common_resistance_types,
+        names=names,
+    )
+
+
+@app.route("/my-team", methods=["GET", "POST"])
+def my_team():
+    username = session.get("username")
+    if not username:
+        return redirect(url_for("login"))
+
+    user_db = get_user_db(username)
+    if not user_db:
+        session.pop("username", None)
+        flash("Usuário não encontrado. Faça login novamente.", "error")
+        return redirect(url_for("login"))
+
+    user_id = user_db["id"]
+
+    if request.method == "POST":
+        action = request.form.get("action")
+
+        if action == "add":
+            pokemon_input = request.form.get("pokemon_input", "").strip()
+            if not pokemon_input:
+                flash("Digite um nome ou ID do Pokémon.", "warning")
+                return redirect(url_for("my_team"))
+
+            if len(get_user_team(user_id)) >= 6:
+                flash("Seu time já tem 6 Pokémon.", "warning")
+                return redirect(url_for("my_team"))
+
+            pokemon = get_pokemon(pokemon_input)
+            if not pokemon:
+                flash(f"Pokémon '{pokemon_input}' não encontrado.", "error")
+                return redirect(url_for("my_team"))
+
+            sprite = pokemon["sprite_default"] or pokemon["sprite_shiny"]
+            if save_team_pokemon(user_id, pokemon["name"], sprite, pokemon["stats"]):
+                flash(f"{pokemon['name'].capitalize()} adicionado ao time!", "success")
+            else:
+                flash("Não foi possível adicionar ao time.", "error")
+            return redirect(url_for("my_team"))
+
+        if action == "remove":
+            pokemon_name = request.form.get("pokemon_name", "").strip()
+            if pokemon_name:
+                remove_team_pokemon(user_id, pokemon_name)
+                flash(f"{pokemon_name.capitalize()} removido do time.", "success")
+            return redirect(url_for("my_team"))
+
+        if action == "clear":
+            clear_user_team(user_id)
+            flash("Time limpo!", "success")
+            return redirect(url_for("my_team"))
+
+        return redirect(url_for("my_team"))
+
+    team = get_user_team(user_id)
+    return render_template("my_team.html", logged_in=True, user=user_db, team=team)
+
+
+@app.route("/logout")
+def logout():
+    session.pop("username", None)
+    flash("Logout realizado!")
+    return redirect(url_for("login"))
+
+
+# API endpoints
+@app.route("/api/pokemon/<name_or_id>")
+def api_pokemon(name_or_id):
+    pokemon = get_pokemon(name_or_id)
+    if pokemon is None:
+        return jsonify({"success": False, "message": "Pokémon não encontrado."}), 404
+    return jsonify({"success": True, "pokemon": pokemon})
+
+
+@app.route("/api/types")
+def api_types():
+    return jsonify({"success": True, "types": ALL_TYPES})
+
+
+@app.route("/api/calculate-effectiveness")
+def api_calculate_effectiveness():
+    atk_type = request.args.get("atk_type", "").strip()
+    def_types = [t.strip() for t in request.args.get("def_types", "").split(",") if t.strip()]
+
+    if not atk_type or not def_types:
+        return jsonify({"success": False, "message": "Tipos necessários."}), 400
+
+    mult = calculate_effectiveness(atk_type, def_types)
+
+    def _mult_label(mult):
+        if mult >= 2:
+            return "Super efetivo"
+        elif mult > 1:
+            return "Efetivo"
+        elif mult == 1:
+            return "Dano normal"
+        elif mult > 0:
+            return "Pouco efetivo"
+        else:
+            return "Sem efeito"
+
+    return jsonify({"success": True, "mult": mult, "mult_label": _mult_label(mult)})
+
+
+@app.route("/api/evaluate-team", methods=["POST"])
+def api_evaluate_team():
+    import json
+    data = request.get_json()
+    names = data.get("names", [])
+
+    if len(names) < 6:
+        return jsonify({"success": False, "message": "Informe 6 Pokémon."}), 400
+
+    from core.pokeapi_client import get_pokemon
+    from core.evaluator import evaluate_team
+
+    team = []
+    seen_ids = set()
+    for name in names:
+        pokemon = get_pokemon(name)
+        if not pokemon:
+            return jsonify({"success": False, "message": f"Pokémon '{name}' não encontrado."}), 404
+        if pokemon["id"] in seen_ids:
+            return jsonify({"success": False, "message": f"Pokémon '{name}' já foi adicionado."}), 400
+        seen_ids.add(pokemon["id"])
+        team.append(pokemon)
+
+    eval_result = evaluate_team(team)
+    return jsonify({"success": True, "score": eval_result["score"], "details": eval_result["details"]})
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

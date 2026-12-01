@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% set active_page = "my_team" %}
+{% block title %}Meu Time · PC do Treinador{% endblock %}
+{% block content %}
+
+<header class="page-header">
+    <h1>
+        <span class="page-icon"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg></span>
+        <span>Meu Time</span>
+    </h1>
+    <p>Bem-vindo, <strong>{{ user.username }}</strong>! Monte seu time de até 6 Pokémon.</p>
+</header>
+
+<div class="my-team-section">
+    <section class="my-team-card" aria-labelledby="current-team-title">
+        <div class="card-heading">
+            <h3 id="current-team-title">
+                <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+                Seu time atual
+            </h3>
+            <span class="count-pill">{{ team|length }}/6 Pokémon</span>
+        </div>
+
+        {% if team %}
+        <div class="team-grid">
+            {% for p in team %}
+            <article class="team-card" data-team-id="{{ p.team_id }}" data-pokemon-id="{{ p.pokemon_id or '' }}" data-pokemon-name="{{ p.pokemon_name }}">
+                {% if p.sprite_url %}
+                <img src="{{ p.sprite_url }}" alt="Sprite de {{ p.pokemon_name }}" width="96" height="96" loading="lazy">
+                {% endif %}
+                <div class="team-card-name">{{ p.pokemon_name.title() }}</div>
+                <div class="team-card-stats">
+                    <span>HP {{ p.stats.get('hp', 0) }}</span>
+                    <span>ATK {{ p.stats.get('attack', 0) }}</span>
+                    <span>DEF {{ p.stats.get('defense', 0) }}</span>
+                    <span>SpA {{ p.stats.get('special-attack', 0) }}</span>
+                    <span>SpD {{ p.stats.get('special-defense', 0) }}</span>
+                    <span>SPD {{ p.stats.get('speed', 0) }}</span>
+                </div>
+                
+                <section class="moves-section">
+                    <h4 class="moves-section-title" aria-label="Golpes de {{ p.pokemon_name }}">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-dragon"></use></svg>
+                        Golpes
+                    </h4>
+                    <div class="moves-grid">
+                        {% for slot in range(4) %}
+                            {% set has_move = p.moves and slot < (p.moves|length) and p.moves[slot] %}
+                            {% if has_move %}{% set m = p.moves[slot] %}{% endif %}
+                            <div class="move-slot {{ 'active' if has_move else 'empty' }}" data-slot="{{ slot }}"{% if has_move %} data-move-id="{{ m.id }}" data-move-name="{{ m.name }}"{% endif %}>
+                                {% if has_move %}
+                                    <div class="move-info">
+                                        <span class="move-type" style="color: var(--type-{{ m.type }});">{{ m.type|upper }}</span>
+                                        <span class="move-name">{{ m.display_name or m.name }}</span>
+                                        <span class="move-desc">
+                                            <span class="move-category">{{ m.damage_class }}</span>
+                                            <span class="move-power">Pwr: {{ m.power or '-' }}</span>
+                                            <span class="move-accuracy">Acc: {{ m.accuracy or '-' }}%</span>
+                                        </span>
+                                    </div>
+                                    <button type="button" class="move-replace-btn" aria-label="Substituir golpe do slot {{ slot+1 }}" data-slot="{{ slot }}">
+                                        Substituir
+                                    </button>
+                                {% else %}
+                                    <div class="empty-slot-msg">Vazio</div>
+                                    <button type="button" class="move-select-btn" aria-label="Selecionar golpe para o slot {{ slot+1 }}" data-slot="{{ slot }}">
+                                        Selecionar
+                                    </button>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="moves-actions">
+                        <button type="button" class="btn-search moves-search" aria-label="Pesquisar golpes">
+                            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                            Pesquisar
+                        </button>
+                    </div>
+                </section>
+
+                <form method="POST" action="{{ url_for('my_team') }}">
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="pokemon_name" value="{{ p.pokemon_name }}">
+                    <button type="submit" class="remove-btn" aria-label="Remover {{ p.pokemon_name }} do time">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+                        Remover
+                    </button>
+                </form>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-msg">
+            <svg class="icon" aria-hidden="true"><use href="#icon-pokeball"></use></svg>
+            <strong>Seu time está vazio.</strong>
+            <span>Adicione Pokémon pelo formulário abaixo para começar.</span>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="my-team-add" aria-labelledby="add-pokemon-title">
+        <h3 id="add-pokemon-title">
+            <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+            Adicionar Pokémon
+        </h3>
+        <p>Digite o nome ou o número da Pokédex do Pokémon que deseja incluir.</p>
+
+        <form method="POST" action="{{ url_for('my_team') }}">
+            <input type="hidden" name="action" value="add">
+            <div class="input-group">
+                <label class="sr-only" for="pokemon_input">Nome ou número do Pokémon</label>
+                <input type="text" id="pokemon_input" name="pokemon_input" placeholder="Nome ou ID do Pokémon" required>
+                <button type="submit" class="btn-search">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                    Adicionar
+                </button>
+            </div>
+        </form>
+    </section>
+
+    {% if team %}
+    <section class="danger-zone" aria-label="Ações destrutivas">
+        <p>Remover todos os Pokémon do time não pode ser desfeito.</p>
+        <form method="POST" action="{{ url_for('my_team') }}"
+              onsubmit="return confirm('Tem certeza que deseja limpar todo o time?');">
+            <input type="hidden" name="action" value="clear">
+            <button type="submit" class="btn-danger">
+                <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+                Limpar time completo
+            </button>
+        </form>
+    </section>
+    {% endif %}
+</div>
+
+<div class="move-modal" id="move-modal" hidden>
+    <div class="move-modal-overlay" data-modal-close></div>
+    <div class="move-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="move-modal-title">
+        <header class="move-modal-header">
+            <h3 id="move-modal-title">Selecionar golpe</h3>
+            <button type="button" class="move-modal-close" data-modal-close aria-label="Fechar">
+                <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+            </button>
+        </header>
+        <div class="move-modal-search">
+            <label class="sr-only" for="move-modal-filter">Pesquisar golpe</label>
+            <input type="search" id="move-modal-filter" placeholder="Pesquisar golpe por nome, tipo ou categoria..." autocomplete="off">
+        </div>
+        <div class="move-modal-body">
+            <p class="move-modal-status" id="move-modal-status" role="status"></p>
+            <ul class="move-modal-list" id="move-modal-list"></ul>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

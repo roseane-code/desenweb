@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% set active_page = "calculator" %}
+{% block title %}Calculadora de Tipos · PC do Treinador{% endblock %}
+{% block content %}
+
+<header class="page-header">
+    <h1>
+        <span class="page-icon"><svg class="icon" aria-hidden="true"><use href="#icon-calculator"></use></svg></span>
+        <span>Calculadora de Tipos</span>
+    </h1>
+    <p>Calcule a efetividade de tipos entre o atacante e um ou mais defensores.</p>
+</header>
+
+<div class="calculator-section">
+    <form method="POST" action="{{ url_for('calculator') }}" class="form-card" id="calculator-form">
+        <div class="form-section">
+            <h3 class="section-title">
+                <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-target"></use></svg></span>
+                Atacante → Defensor
+            </h3>
+
+            <div class="form-group">
+                <label for="atk_type">Tipo atacante</label>
+                <select id="atk_type" name="atk_type" required>
+                    {% for t in all_types %}
+                    <option value="{{ t }}">{{ t.upper() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <fieldset class="fieldset">
+                <legend>Tipo(s) defensor(es)</legend>
+                <p class="field-hint">Selecione um ou mais tipos para calcular a combinação.</p>
+                <div class="type-grid" id="def_types_container">
+                    {% for t in all_types %}
+                    <label class="type-check">
+                        <input type="checkbox" name="def_types" value="{{ t }}" class="def-type-checkbox">
+                        <span class="type-{{ t }}">{{ t.upper() }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary btn-auto" id="calc_atk_btn">
+                <svg class="icon" aria-hidden="true"><use href="#icon-zap"></use></svg>
+                Calcular efetividade
+            </button>
+            <div class="form-feedback is-error" id="calc-feedback" role="alert" hidden></div>
+        </div>
+    </form>
+
+    <section class="result-section" id="calc-result" aria-labelledby="calc-result-title" hidden aria-live="polite">
+        <h3 id="calc-result-title">
+            <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg></span>
+            Resultado
+        </h3>
+        <div class="result-box" id="result-box"></div>
+    </section>
+</div>
+
+<script>
+(function () {
+    const form = document.getElementById('calculator-form');
+    const button = document.getElementById('calc_atk_btn');
+    const feedback = document.getElementById('calc-feedback');
+    const resultSection = document.getElementById('calc-result');
+    const resultBox = document.getElementById('result-box');
+    const buttonLabel = button.innerHTML;
+
+    function describe(mult) {
+        if (mult === 0) return { label: 'Sem efeito', tone: 'is-none' };
+        if (mult < 1) return { label: 'Pouco efetivo', tone: 'is-weak' };
+        if (mult === 1) return { label: 'Dano normal', tone: 'is-neutral' };
+        if (mult < 2) return { label: 'Efetivo', tone: 'is-strong' };
+        return { label: 'Super efetivo', tone: 'is-super' };
+    }
+
+    function showError(message) {
+        feedback.textContent = message;
+        feedback.hidden = false;
+    }
+
+    function clearError() {
+        feedback.hidden = true;
+        feedback.textContent = '';
+    }
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        clearError();
+
+        const atkType = document.getElementById('atk_type').value;
+        const defTypes = Array.from(document.querySelectorAll('.def-type-checkbox:checked')).map(function (cb) {
+            return cb.value;
+        });
+
+        if (!defTypes.length) {
+            showError('Selecione pelo menos um tipo defensor para continuar.');
+            return;
+        }
+
+        button.disabled = true;
+        button.classList.add('is-loading');
+        button.innerHTML = '<span>Calculando…</span>';
+
+        const url = '/api/calculate-effectiveness?atk_type=' + encodeURIComponent(atkType) +
+            '&def_types=' + encodeURIComponent(defTypes.join(','));
+
+        fetch(url)
+            .then(function (response) {
+                return response.json().then(function (data) {
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || 'Não foi possível calcular a efetividade.');
+                    }
+                    return data;
+                });
+            })
+            .then(function (data) {
+                const info = describe(Number(data.mult));
+                resultBox.className = 'result-box ' + info.tone;
+                resultBox.innerHTML =
+                    '<div class="result-item">' +
+                        '<span class="result-headline">' + atkType.toUpperCase() + ' atacando ' + defTypes.join(' / ').toUpperCase() + '</span>' +
+                        '<span class="result-mult">' + data.mult + 'x</span>' +
+                        '<span class="result-label">' + info.label + '</span>' +
+                    '</div>';
+                resultSection.hidden = false;
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            })
+            .catch(function (error) {
+                showError(error.message || 'Falha de conexão. Tente novamente.');
+            })
+            .finally(function () {
+                button.disabled = false;
+                button.classList.remove('is-loading');
+                button.innerHTML = buttonLabel;
+            });
+    });
+})();
+</script>
+
+{% endblock %}

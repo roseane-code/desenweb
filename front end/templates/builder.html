@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% set active_page = "builder" %}
+{% block title %}Montador de Times · PC do Treinador{% endblock %}
+{% block content %}
+
+<header class="page-header">
+    <h1>
+        <span class="page-icon"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg></span>
+        <span>Montador de Times</span>
+    </h1>
+    <p>Monte um time otimizado com o algoritmo guloso ou defina posições travadas.</p>
+</header>
+
+<div class="builder-section">
+    <form method="POST" action="{{ url_for('builder') }}">
+        <div class="pos-filter">
+            <h3 class="section-title">
+                <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg></span>
+                Posições travadas <span class="field-hint" style="margin:0; font-weight:700;">(opcional)</span>
+            </h3>
+            <p>Defina Pokémon que <strong>devem</strong> estar no time. O algoritmo completará as vagas restantes.</p>
+
+            <div id="locked-slots">
+                {% for i in range(6) %}
+                <div class="pos-slot">
+                    <label class="sr-only" for="locked-{{ i }}">Pokémon travado no slot {{ i + 1 }}</label>
+                    <input type="text" id="locked-{{ i }}" name="locked_{{ i }}" value="{{ locked_slots[i] }}" placeholder="Slot {{ i + 1 }} (Ex: pikachu)">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="type-filter">
+            <h3 class="section-title">
+                <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-target"></use></svg></span>
+                Filtro por tipo <span class="field-hint" style="margin:0; font-weight:700;">(opcional)</span>
+            </h3>
+            <p>Restrinja os candidatos aos tipos selecionados.</p>
+
+            <div id="type-filter-tags">
+                {% for t in all_types %}
+                <label class="type-check">
+                    <input type="checkbox" name="type_filter" value="{{ t }}" {% if t in selected_types %}checked{% endif %}>
+                    <span class="type-{{ t }}">{{ t.upper() }}</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary btn-auto">
+                <svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg>
+                Montar time
+            </button>
+        </div>
+    </form>
+
+    {% if built_team %}
+    <section class="result-section" aria-labelledby="built-team-title">
+        <h3 id="built-team-title">
+            <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg></span>
+            Time montado <span class="count-pill">{{ built_team|length }} membros</span>
+        </h3>
+
+        <div class="team-grid">
+            {% for p in built_team %}
+            <article class="team-card">
+                <img src="{{ p.sprite_default }}" alt="Sprite de {{ p.name }}" width="96" height="96" loading="lazy">
+                <div class="team-card-name">#{{ p.id }} {{ p.name.title() }}</div>
+                <div class="types">
+                    {% for t in p.types %}
+                    <span class="type-{{ t }}">{{ t.upper() }}</span>
+                    {% endfor %}
+                </div>
+                <div class="team-card-stats">
+                    <span>HP {{ p.hp }}</span><span>ATK {{ p.attack }}</span><span>DEF {{ p.defense }}</span>
+                    <span>SpA {{ p.sp_attack }}</span><span>SpD {{ p.sp_defense }}</span><span>SPD {{ p.speed }}</span>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        {% if evaluation %}
+        <div class="report-box">
+            <h3>
+                <svg class="icon" aria-hidden="true"><use href="#icon-trending-up"></use></svg>
+                Relatório do time
+            </h3>
+
+            <div class="report-metrics">
+                <div class="report-metric">
+                    <span class="report-value">{{ evaluation.score }}/100</span>
+                    <span class="report-label">Pontuação</span>
+                </div>
+                <div class="report-metric">
+                    <span class="report-value">{{ evaluation.details.types_covered }}/18</span>
+                    <span class="report-label">Tipos cobertos</span>
+                </div>
+                <div class="report-metric">
+                    <span class="report-value">{{ evaluation.details.shared_weaknesses }}</span>
+                    <span class="report-label">Fraquezas compartilhadas</span>
+                </div>
+                <div class="report-metric">
+                    <span class="report-value">{{ evaluation.details.avg_tank_index }}</span>
+                    <span class="report-label">Tanque médio</span>
+                </div>
+            </div>
+
+            {% if shared_weakness_types %}
+            <p>
+                <strong>Fraquezas compartilhadas:</strong>
+                {% for t in shared_weakness_types %}<span class="type-{{ t }}">{{ t.upper() }}</span>{% endfor %}
+            </p>
+            {% endif %}
+
+            {% if common_resistance_types %}
+            <p>
+                <strong>Resistências em comum:</strong>
+                {% for t in common_resistance_types %}<span class="type-{{ t }}">{{ t.upper() }}</span>{% endfor %}
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+</div>
+
+{% endblock %}

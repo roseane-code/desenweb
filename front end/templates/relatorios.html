@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Relatórios · PC do Treinador{% endblock %}
+{% block content %}
+
+<header class="page-header">
+    <h1>
+        <span class="page-icon"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg></span>
+        <span>Relatórios</span>
+    </h1>
+    <p>Visão geral anônima do acesso ao site</p>
+</header>
+
+<div class="analytics-section">
+    <div class="row">
+        <!-- Total Acessos Card -->
+        <div class="card medium-card">
+            <div class="card-header">
+                <span class="card-title">Total de Acessos</span>
+            </div>
+            <div class="card-body">
+                <h3>{{ total_views }}</h3>
+                <p>Total de visitas ao site</p>
+            </div>
+        </div>
+
+        <!-- Total de Usuários Card -->
+        <div class="card medium-card">
+            <div class="card-header">
+                <span class="card-title">Total de Usuários</span>
+            </div>
+            <div class="card-body">
+                <h3>{{ total_users }}</h3>
+                <p>Usuários cadastrados no sistema</p>
+            </div>
+        </div>
+
+        <!-- Total de Times Card -->
+        <div class="card medium-card">
+            <div class="card-header">
+                <span class="card-title">Times Montados</span>
+            </div>
+            <div class="card-body">
+                <h3>{{ total_teams }}</h3>
+                <p>Times completos no sistema</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top de Buscas Card -->
+    <div class="card large-card">
+        <div class="card-header">
+            <span class="card-title">Top 5 Termos Mais Buscados</span>
+        </div>
+        <div class="card-body">
+            {% if top_searches %}
+                <ul class="search-list">
+                    {% for item in top_searches %}
+                        <li>
+                            <span class="search-term">{{ item.name }}</span>
+                            <span class="search-count">{{ item.count }}x</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Sem dados de busca ainda.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Top de Pokémon Card -->
+    <div class="card large-card">
+        <div class="card-header">
+            <span class="card-title">Top 5 Pokémon Mais Adicionados</span>
+        </div>
+        <div class="card-body">
+            {% if top_pokemon %}
+                <ul class="pokemon-list">
+                    {% for item in top_pokemon %}
+                        <li>
+                            <span class="pokemon-name">{{ item.name }}</span>
+                            <span class="pokemon-count">{{ item.count }}x</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>Sem dados de times ainda.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Top de Páginas Acessadas -->
+<div class="row margin-top-32">
+    <div class="column">
+        <div class="card large-card">
+            <div class="card-header">
+                <span class="card-title">Top 5 Páginas Mais Acessadas</span>
+            </div>
+            <div class="card-body">
+                {% if top_pages %}
+                    <ul class="page-list">
+                        {% for item in top_pages %}
+                            <li>
+                                <span class="page-url">{{ item.name }}</span>
+                                <span class="page-count">{{ item.count }}x</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Sem dados de páginas ainda.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

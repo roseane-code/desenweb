@@ -1,0 +1,655 @@
+{% macro lang_picker(classe='') %}
+<div class="top-lang-picker {{ classe }}" role="group" aria-label="Selecione o idioma">
+    <button type="button" data-lang="pt" onclick="setLanguage('pt')" aria-label="Português" title="Português">
+        <svg class="flag-icon" viewBox="0 0 28 20" aria-hidden="true" focusable="false">
+            <rect width="28" height="20" fill="#009B3A"/>
+            <path d="M14 2.2 25.4 10 14 17.8 2.6 10Z" fill="#FFDF00"/>
+            <circle cx="14" cy="10" r="4.1" fill="#002776"/>
+            <path d="M10.1 8.7c2.7-.9 5.4-.4 7.8 1.3" fill="none" stroke="#FFFFFF" stroke-width="0.8"/>
+        </svg>
+    </button>
+    <button type="button" data-lang="en" onclick="setLanguage('en')" aria-label="English" title="English">
+        <svg class="flag-icon" viewBox="0 0 28 20" aria-hidden="true" focusable="false">
+            <rect width="28" height="20" fill="#FFFFFF"/>
+            <g fill="#B22234">
+                <rect y="0" width="28" height="1.54"/>
+                <rect y="3.08" width="28" height="1.54"/>
+                <rect y="6.15" width="28" height="1.54"/>
+                <rect y="9.23" width="28" height="1.54"/>
+                <rect y="12.31" width="28" height="1.54"/>
+                <rect y="15.38" width="28" height="1.54"/>
+                <rect y="18.46" width="28" height="1.54"/>
+            </g>
+            <rect width="11.2" height="10.77" fill="#3C3B6E"/>
+            <g fill="#FFFFFF">
+                <circle cx="2" cy="2" r="0.7"/><circle cx="5.5" cy="2" r="0.7"/><circle cx="9" cy="2" r="0.7"/>
+                <circle cx="3.7" cy="4" r="0.7"/><circle cx="7.3" cy="4" r="0.7"/>
+                <circle cx="2" cy="6" r="0.7"/><circle cx="5.5" cy="6" r="0.7"/><circle cx="9" cy="6" r="0.7"/>
+                <circle cx="3.7" cy="8" r="0.7"/><circle cx="7.3" cy="8" r="0.7"/>
+            </g>
+        </svg>
+    </button>
+    <button type="button" data-lang="es" onclick="setLanguage('es')" aria-label="Español" title="Español">
+        <svg class="flag-icon" viewBox="0 0 28 20" aria-hidden="true" focusable="false">
+            <rect width="28" height="20" fill="#AA151B"/>
+            <rect y="5" width="28" height="10" fill="#F1BF00"/>
+        </svg>
+    </button>
+</div>
+{% endmacro -%}
+{% macro site_footer() %}
+<footer class="site-footer">
+    <div class="site-footer__inner">
+        <div class="site-footer__intro">
+            <a class="site-footer__brand" href="{{ url_for('pokedex') if is_authenticated else url_for('login') }}">
+                <span class="brand-mark site-footer__mark" aria-hidden="true">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-pokeball"></use></svg>
+                </span>
+                <span>PC do Treinador</span>
+            </a>
+            <p class="site-footer__desc">Aplicação web para gerenciamento de equipes Pokémon</p>
+            <p class="site-footer__credit">&copy; 2026 &mdash; <span class="site-footer__credit-label">Desenvolvido por</span> <strong>Roseane Vilela de Sousa</strong> <span class="site-footer__amp">e</span> <strong>Vanessa Gabriela Araújo Câmara</strong>.</p>
+        </div>
+        <nav class="site-footer__contacts" aria-label="Links de contato das desenvolvedoras">
+            <div class="site-footer__dev-grid">
+                <article class="footer-dev" data-name="Roseane Vilela de Sousa" aria-labelledby="footer-dev-roseane">
+                    <h3 class="footer-dev__name" id="footer-dev-roseane">Roseane Vilela de Sousa</h3>
+                    <span class="footer-dev__role">Desenvolvedora</span>
+                    <ul class="footer-dev__links">
+                        <li>
+                            <a class="footer-link" data-contact="github" href="https://github.com/roseane-code" target="_blank" rel="noopener noreferrer" aria-label="Abrir GitHub de Roseane Vilela de Sousa">
+                                <svg class="footer-link__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.09 3.29 9.4 7.86 10.93.58.11.79-.25.79-.56 0-.27-.01-1-.02-1.96-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>
+                                <span>GitHub</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="footer-link" data-contact="linkedin" href="https://www.linkedin.com/in/roseane-vilela-de-sousa" target="_blank" rel="noopener noreferrer" aria-label="Abrir LinkedIn de Roseane Vilela de Sousa">
+                                <svg class="footer-link__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>
+                                <span>LinkedIn</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="footer-link" data-contact="email" href="mailto:vileladesousa.roseane@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Enviar e-mail para Roseane Vilela de Sousa">
+                                <svg class="footer-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                                <span>E-mail</span>
+                            </a>
+                        </li>
+                    </ul>
+                </article>
+                <article class="footer-dev" data-name="Vanessa Gabriela Araújo Câmara" aria-labelledby="footer-dev-vanessa">
+                    <h3 class="footer-dev__name" id="footer-dev-vanessa">Vanessa Gabriela Araújo Câmara</h3>
+                    <span class="footer-dev__role">Desenvolvedora</span>
+                    <ul class="footer-dev__links">
+                        <li>
+                            <a class="footer-link" data-contact="github" href="https://github.com/VGabriela16" target="_blank" rel="noopener noreferrer" aria-label="Abrir GitHub de Vanessa Gabriela Araújo Câmara">
+                                <svg class="footer-link__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.09 3.29 9.4 7.86 10.93.58.11.79-.25.79-.56 0-.27-.01-1-.02-1.96-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>
+                                <span>GitHub</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="footer-link" data-contact="linkedin" href="https://www.linkedin.com/in/vanessa-c%C3%A2mara-" target="_blank" rel="noopener noreferrer" aria-label="Abrir LinkedIn de Vanessa Gabriela Araújo Câmara">
+                                <svg class="footer-link__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>
+                                <span>LinkedIn</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="footer-link" data-contact="email" href="mailto:Vanessa.gabivs2@gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Enviar e-mail para Vanessa Gabriela Araújo Câmara">
+                                <svg class="footer-link__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                                <span>E-mail</span>
+                            </a>
+                        </li>
+                    </ul>
+                </article>
+            </div>
+        </nav>
+    </div>
+</footer>
+{% endmacro -%}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563EB">
+    <script>
+    (function () {
+        try {
+            var stored = localStorage.getItem('kit-pokemon-theme');
+            var theme = stored === 'light' || stored === 'dark'
+                ? stored
+                : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        } catch (error) {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    })();
+    </script>
+    <title>{% block title %}PC do Treinador{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Open+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=5">
+    <style>
+        /* Seletor de Idiomas (bandeiras) */
+        .top-lang-picker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            padding: 5px 6px;
+            border-radius: 999px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        [data-theme="dark"] .top-lang-picker {
+            background: rgba(19, 28, 43, 0.9);
+            border-color: rgba(255, 255, 251, 0.12);
+        }
+        .top-lang-picker--floating {
+            position: fixed;
+            top: 14px;
+            right: 20px;
+            z-index: 9999;
+        }
+        .top-lang-picker button {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 28px;
+            padding: 0;
+            background: transparent;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            opacity: 0.55;
+            transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .top-lang-picker button:hover {
+            opacity: 1;
+        }
+        .top-lang-picker button.active {
+            opacity: 1;
+            border-color: var(--c-primary, #2563EB);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+        }
+        .top-lang-picker .flag-icon {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .top-lang-picker--topbar {
+            padding: 3px 4px;
+            gap: 4px;
+        }
+        .top-lang-picker--topbar button {
+            width: 30px;
+            height: 22px;
+            border-radius: 6px;
+        }
+        @media (max-width: 900px) {
+            .top-lang-picker--floating {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    {% if is_authenticated %}
+    {{ lang_picker('top-lang-picker--floating') }}
+    {% endif %}
+
+    <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+        <symbol id="icon-pokeball" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </symbol>
+        <symbol id="icon-menu" viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+        </symbol>
+        <symbol id="icon-x" viewBox="0 0 24 24">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+        </symbol>
+        <symbol id="icon-search" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.2-3.2"></path>
+        </symbol>
+        <symbol id="icon-calculator" viewBox="0 0 24 24">
+            <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+            <path d="M8 7h8"></path>
+            <path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"></path>
+        </symbol>
+        <symbol id="icon-layers" viewBox="0 0 24 24">
+            <path d="m12 2 9 5-9 5-9-5 9-5Z"></path>
+            <path d="m3 12 9 5 9-5"></path>
+            <path d="m3 17 9 5 9-5"></path>
+        </symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24">
+            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
+        </symbol>
+        <symbol id="icon-pie" viewBox="0 0 24 24">
+            <path d="M21.2 15.9A10 10 0 1 1 8.1 2.8"></path>
+            <path d="M22 12A10 10 0 0 0 12 2v10Z"></path>
+        </symbol>
+        <symbol id="icon-users" viewBox="0 0 24 24">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </symbol>
+        <symbol id="icon-user" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 21a8 8 0 0 1 16 0"></path>
+        </symbol>
+        <symbol id="icon-logout" viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <path d="m16 17 5-5-5-5"></path>
+            <path d="M21 12H9"></path>
+        </symbol>
+        <symbol id="icon-check-circle" viewBox="0 0 24 24">
+            <path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"></path>
+            <path d="m9 11 3 3L22 4"></path>
+        </symbol>
+        <symbol id="icon-alert-circle" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 8v4M12 16h.01"></path>
+        </symbol>
+        <symbol id="icon-alert-triangle" viewBox="0 0 24 24">
+            <path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"></path>
+            <path d="M12 9v4M12 17h.01"></path>
+        </symbol>
+        <symbol id="icon-info" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 16v-4M12 8h.01"></path>
+        </symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"></path>
+        </symbol>
+        <symbol id="icon-trash" viewBox="0 0 24 24">
+            <path d="M3 6h18"></path>
+            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6M14 11v6"></path>
+        </symbol>
+        <symbol id="icon-mail" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+            <path d="m3 7 9 6 9-6"></path>
+        </symbol>
+        <symbol id="icon-lock" viewBox="0 0 24 24">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </symbol>
+        <symbol id="icon-eye" viewBox="0 0 24 24">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+        </symbol>
+        <symbol id="icon-eye-off" viewBox="0 0 24 24">
+            <path d="m3 3 18 18"></path>
+            <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path>
+            <path d="M9.9 5.2A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.2 3.1"></path>
+            <path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10.5 10.5 0 0 0 4.4-1"></path>
+        </symbol>
+        <symbol id="icon-arrow-left" viewBox="0 0 24 24">
+            <path d="M19 12H5M12 19l-7-7 7-7"></path>
+        </symbol>
+        <symbol id="icon-sparkles" viewBox="0 0 24 24">
+            <path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z"></path>
+            <path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17Z"></path>
+        </symbol>
+        <symbol id="icon-shield" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
+        </symbol>
+        <symbol id="icon-code" viewBox="0 0 24 24">
+            <path d="m16 18 6-6-6-6M8 6l-6 6 6 6"></path>
+        </symbol>
+        <symbol id="icon-zap" viewBox="0 0 24 24">
+            <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"></path>
+        </symbol>
+        <symbol id="icon-target" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="5"></circle>
+            <circle cx="12" cy="12" r="1"></circle>
+        </symbol>
+        <symbol id="icon-trending-up" viewBox="0 0 24 24">
+            <path d="m3 17 6-6 4 4 8-8"></path>
+            <path d="M15 7h6v6"></path>
+        </symbol>
+        <symbol id="icon-refresh" viewBox="0 0 24 24">
+            <path d="M21 12a9 9 0 0 1-15.5 6.4L3 16"></path>
+            <path d="M3 12a9 9 0 0 1 15.5-6.4L21 8"></path>
+            <path d="M3 21v-5h5M21 3v5h-5"></path>
+        </symbol>
+        <symbol id="icon-clock" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 7v5l3 2"></path>
+        </symbol>
+        <symbol id="icon-lock-keyhole" viewBox="0 0 24 24">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            <path d="M12 15v2"></path>
+        </symbol>
+        <symbol id="icon-sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+        </symbol>
+        <symbol id="icon-moon" viewBox="0 0 24 24">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+        </symbol>
+    </svg>
+
+    <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+
+    {% if is_authenticated %}
+    <header class="mobile-topbar">
+        <button type="button" class="icon-button" id="sidebar-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menu de navegação">
+            <svg class="icon" aria-hidden="true"><use href="#icon-menu"></use></svg>
+        </button>
+        <a class="brand-inline brand-inline--text" href="{{ url_for('pokedex') }}">
+            <span>PC do Treinador</span>
+        </a>
+        {{ lang_picker('top-lang-picker--topbar') }}
+        <button type="button" class="theme-toggle theme-toggle--compact" data-theme-toggle aria-pressed="false" aria-label="Ativar tema escuro" title="Ativar tema escuro">
+            <svg class="icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+        </button>
+        <span class="topbar-avatar" aria-hidden="true">{{ current_username[:1]|upper }}</span>
+    </header>
+
+    <aside id="sidebar" class="sidebar" aria-label="Menu principal">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-pokeball"></use></svg></span>
+                <a class="brand-text" href="{{ url_for('pokedex') }}">
+                    <strong>PC do Treinador</strong>
+                </a>
+            </div>
+            <button type="button" class="sidebar-close" id="sidebar-close" aria-label="Fechar menu de navegação">
+                <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+            </button>
+        </div>
+
+        <div class="sidebar-user">
+            <span class="avatar" aria-hidden="true">{{ current_username[:1]|upper }}</span>
+            <span class="user-meta">
+                <span class="user-label">Treinador</span>
+                <strong>{{ current_username }}</strong>
+            </span>
+        </div>
+
+        {% set nav_items = [
+            ('pokedex', 'Pokédex', 'search'),
+            ('builder', 'Montador de Times', 'layers'),
+            ('calculator', 'Calculadora de Tipos', 'calculator'),
+            ('my_team', 'Meu Time', 'users'),
+            ('evaluator', 'Avaliador de Times', 'chart')
+        ] %}
+        {% if is_admin %}
+            {% set nav_items = nav_items + [('relatorios', 'Relatórios & Analytics', 'chart')] %}
+        {% endif %}
+        {% set nav_items = nav_items + [('logout', 'Sair', 'logout')] %}
+        <nav class="sidebar-nav" aria-label="Navegação principal">
+            {% for endpoint, label, icon in nav_items %}
+            {% set is_active = active_page == endpoint %}
+            <a href="{{ url_for(endpoint) }}" class="{{ 'active' if is_active }}" {% if is_active %}aria-current="page"{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="#icon-{{ icon }}"></use></svg>
+                <span>{{ label }}</span>
+            </a>
+            {% endfor %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <hr class="sidebar-divider">
+            <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Ativar tema escuro" title="Ativar tema escuro">
+                <svg class="icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+                <span class="theme-label">Tema escuro</span>
+            </button>
+            <a href="{{ url_for('logout') }}" class="sidebar-logout">
+                <svg class="icon" aria-hidden="true"><use href="#icon-logout"></use></svg>
+                Sair da conta
+            </a>
+            <p class="sidebar-caption">Dados via PokéAPI · Python + Flask</p>
+            <p class="sidebar-credit">Criado por <strong>Roseane Vilela de Sousa</strong></p>
+        </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+    <main id="main-content" class="main-with-sidebar" tabindex="-1">
+        <div class="page-shell">
+    {% else %}
+<div class="public-shell">
+        <header class="public-header">
+            <div class="brand-inline">
+                <span class="brand-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-pokeball"></use></svg></span>
+                <a class="brand-link" href="{{ url_for('login') }}">PC do Treinador</a>
+            </div>
+            <div class="public-actions">
+                <span class="public-badge">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
+                    Dados via PokéAPI
+                </span>
+                {{ lang_picker('top-lang-picker--header') }}
+                <button type="button" class="theme-toggle theme-toggle--compact" data-theme-toggle aria-pressed="false" aria-label="Ativar tema escuro" title="Ativar tema escuro">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-moon"></use></svg>
+                </button>
+            </div>
+        </header>
+
+        <main id="main-content" class="container" tabindex="-1">
+{% endif %}
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% set alert_icons = {
+                    'success': 'check-circle',
+                    'error': 'alert-circle',
+                    'warning': 'alert-triangle',
+                    'info': 'info'
+                } %}
+                <div id="flash-messages" aria-live="polite">
+                  {% for category, msg in messages %}
+                    {% set cat = category if category in ['success', 'error', 'warning', 'info'] else 'info' %}
+                    <div class="alert alert-{{ cat }}" role="{{ 'alert' if cat in ['error', 'warning'] else 'status' }}>
+                      <svg class="icon" aria-hidden="true"><use href="#icon-{{ alert_icons[cat] }}"></use></svg>
+                      <span class="alert-message">{{ msg }}</span>
+                      <button type="button" class="alert-close" aria-label="Fechar mensagem">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+                      </button>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+{% if is_authenticated %}
+        </div>
+        {{ site_footer() }}
+    </main>
+{% else %}
+        </main>
+        {{ site_footer() }}
+    </div>
+{% endif %}
+
+    <script>
+    (function () {
+        const sidebar = document.getElementById('sidebar');
+        const toggle = document.getElementById('sidebar-toggle');
+        const overlay = document.getElementById('sidebar-overlay');
+        const closeBtn = document.getElementById('sidebar-close');
+        const mobileQuery = window.matchMedia('(max-width: 900px)');
+        let lastFocused = null;
+
+        function isMobile() {
+            return mobileQuery.matches;
+        }
+
+        function setNavState(open) {
+            if (!sidebar) return;
+            const shouldOpen = isMobile() && open;
+
+            sidebar.classList.toggle('is-open', shouldOpen);
+            document.body.classList.toggle('nav-open', shouldOpen);
+            if (overlay) overlay.classList.toggle('is-visible', shouldOpen);
+
+            if (toggle) {
+                toggle.setAttribute('aria-expanded', String(shouldOpen));
+                toggle.setAttribute('aria-label', shouldOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+            }
+
+            if (isMobile()) {
+                sidebar.setAttribute('aria-hidden', String(!shouldOpen));
+                sidebar.inert = !shouldOpen;
+            } else {
+                sidebar.removeAttribute('aria-hidden');
+                sidebar.inert = false;
+            }
+
+            if (shouldOpen) {
+                lastFocused = document.activeElement;
+                window.setTimeout(function () {
+                    const target = sidebar.querySelector('.sidebar-close, .sidebar-nav a');
+                    if (target) target.focus();
+                }, 60);
+            } else if (isMobile() && lastFocused && typeof lastFocused.focus === 'function') {
+                lastFocused.focus();
+                lastFocused = null;
+            }
+        }
+
+        function closeNav() {
+            setNavState(false);
+        }
+
+        if (toggle && sidebar) {
+            toggle.addEventListener('click', function () {
+                setNavState(!sidebar.classList.contains('is-open'));
+            });
+        }
+
+        if (closeBtn) closeBtn.addEventListener('click', closeNav);
+        if (overlay) overlay.addEventListener('click', closeNav);
+        if (sidebar) {
+            sidebar.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', closeNav);
+            });
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closeNav();
+                return;
+            }
+
+            if (event.key !== 'Tab' || !sidebar || !sidebar.classList.contains('is-open')) return;
+
+            const focusables = Array.from(sidebar.querySelectorAll(
+                'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            )).filter(function (el) {
+                return el.offsetParent !== null;
+            });
+
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
+
+        function syncNav() {
+            setNavState(isMobile() && sidebar && sidebar.classList.contains('is-open'));
+        }
+
+        if (mobileQuery.addEventListener) {
+            mobileQuery.addEventListener('change', syncNav);
+        } else if (mobileQuery.addListener) {
+            mobileQuery.addListener(syncNav);
+        }
+
+        syncNav();
+
+        const THEME_KEY = 'kit-pokemon-theme';
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+        function currentTheme() {
+            return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        }
+
+        function syncThemeControls() {
+            const isDark = currentTheme() === 'dark';
+            document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+                button.setAttribute('aria-pressed', String(isDark));
+                button.setAttribute('aria-label', isDark ? 'Ativar tema claro' : 'Ativar tema escuro');
+                button.setAttribute('title', isDark ? 'Ativar tema claro' : 'Ativar tema escuro');
+                const use = button.querySelector('use');
+                if (use) use.setAttribute('href', isDark ? '#icon-sun' : '#icon-moon');
+                const label = button.querySelector('.theme-label');
+                if (label) label.textContent = isDark ? 'Tema claro' : 'Tema escuro';
+            });
+            if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0B1220' : '#2563EB');
+        }
+
+        function applyTheme(theme, persist) {
+            document.documentElement.setAttribute('data-theme', theme);
+            if (persist) {
+                try {
+                    localStorage.setItem(THEME_KEY, theme);
+                } catch (error) {}
+            }
+            syncThemeControls();
+            document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: theme } }));
+        }
+
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
+            });
+        });
+
+        function handleSystemTheme(event) {
+            let stored = null;
+            try {
+                stored = localStorage.getItem(THEME_KEY);
+            } catch (error) {}
+            if (!stored) applyTheme(event.matches ? 'dark' : 'light', false);
+        }
+
+        if (systemTheme.addEventListener) {
+            systemTheme.addEventListener('change', handleSystemTheme);
+        } else if (systemTheme.addListener) {
+            systemTheme.addListener(handleSystemTheme);
+        }
+
+        syncThemeControls();
+
+        document.querySelectorAll('.alert-close').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const alert = button.closest('.alert');
+                if (alert) alert.remove();
+            });
+        });
+
+        document.querySelectorAll('.alert-success, .alert-info').forEach(function (alert) {
+            window.setTimeout(function () {
+                alert.style.transition = 'opacity 300ms ease';
+                alert.style.opacity = '0';
+                window.setTimeout(function () { alert.remove(); }, 320);
+            }, 6000);
+        });
+    })();
+    {% block scripts %}{% endblock %}
+    </script>
+    <!-- Script de Tradução Automática Sem Erros -->
+    <script src="{{ url_for('static', filename='i18n.js') }}?v=5"></script>
+    <script src="{{ url_for('static', filename='app.js') }}?v=2"></script>
+</body>
+</html>

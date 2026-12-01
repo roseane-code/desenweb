@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% set active_page = "pokedex" %}
+{% block title %}Pokédex · PC do Treinador{% endblock %}
+{% block content %}
+
+<header class="page-header">
+    <h1>
+        <span class="page-icon"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg></span>
+        <span>Pokédex</span>
+    </h1>
+    <p>Busque por qualquer Pokémon por nome ou número da Pokédex.</p>
+</header>
+
+<div class="search-box">
+    <form method="GET" action="{{ url_for('pokedex') }}" role="search">
+        <div class="input-group">
+            <label class="sr-only" for="search-input">Nome ou número do Pokémon</label>
+            <input type="text" id="search-input" name="pokemon" value="{{ query }}" placeholder="Ex: pikachu ou 25" required>
+            <button type="submit" class="btn-search">
+                <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if pokemon %}
+<article class="pokemon-card" aria-labelledby="pokemon-name">
+    <div class="pokemon-img">
+        <img src="{{ pokemon.sprite_default }}" alt="Sprite de {{ pokemon.name }}" width="200">
+        {% if pokemon.sprite_shiny %}
+        <div class="sprite-shiny">
+            <span>Versão shiny</span>
+            <img src="{{ pokemon.sprite_shiny }}" alt="Sprite shiny de {{ pokemon.name }}" width="112">
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="pokemon-info">
+        <h2 id="pokemon-name">#{{ pokemon.id }} {{ pokemon.name.title() }}</h2>
+
+        <div class="types">
+            {% for t in pokemon.types %}
+            <span class="type-{{ t }}">{{ t.upper() }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="metrics">
+            <div class="metric">
+                <span>Altura</span>
+                <span>{{ '%.1f'|format(pokemon.height) }} m</span>
+            </div>
+            <div class="metric">
+                <span>Peso</span>
+                <span>{{ '%.1f'|format(pokemon.weight) }} kg</span>
+            </div>
+        </div>
+
+        <section class="stats-section" aria-labelledby="stats-title">
+            <h3 id="stats-title">
+                <svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg>
+                Estatísticas base (nível 100)
+            </h3>
+
+            <div class="stat-rows">
+                <div class="stat-row">
+                    <span class="stat-label">HP</span>
+                    <span class="stat-base">{{ pokemon.stats.hp }}</span>
+                    <div class="stat-bar-track" role="img" aria-label="HP {{ pokemon.stats.hp }} de 180">
+                        <div class="stat-bar-fill" style="width: {{ (pokemon.stats.hp / 180) * 100 }}%; background: {{ get_stat_color(pokemon.stats.hp) }};"></div>
+                    </div>
+                    <span class="stat-minmax">0–180</span>
+                </div>
+
+                {% for key, label in [("attack", "ATK"), ("defense", "DEF"), ("special-attack", "Atq. Esp."), ("special-defense", "Def. Esp."), ("speed", "SPD")] %}
+                <div class="stat-row">
+                    <span class="stat-label">{{ label }}</span>
+                    <span class="stat-base">{{ pokemon.stats.get(key, 0) }}</span>
+                    <div class="stat-bar-track" role="img" aria-label="{{ label }} {{ pokemon.stats.get(key, 0) }} de 180">
+                        <div class="stat-bar-fill" style="width: {{ (pokemon.stats.get(key, 0) / 180) * 100 }}%; background: {{ get_stat_color(pokemon.stats.get(key, 0)) }};"></div>
+                    </div>
+                    <span class="stat-minmax">0–180</span>
+                </div>
+                {% endfor %}
+
+                {% set total = pokemon.stats.values()|sum %}
+                <div class="stat-row total-row">
+                    <span class="stat-label">Total</span>
+                    <span class="stat-base">{{ total }}</span>
+                    <div class="stat-bar-track" role="img" aria-label="Total {{ total }} de 720">
+                        <div class="stat-bar-fill" style="width: {{ (total / 720) * 100 }}%; background: var(--c-primary);"></div>
+                    </div>
+                    <span class="stat-minmax">0–720</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="json-toggle">
+            <button type="button" class="btn-minor" id="json-toggle" aria-expanded="false" aria-controls="json-data">
+                <svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg>
+                Dados completos (JSON)
+            </button>
+            <pre id="json-data" class="json-pre" hidden></pre>
+        </div>
+    </div>
+</article>
+{% elif query %}
+<div class="empty-msg">
+    <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+    <span>Nenhum Pokémon encontrado para <strong>"{{ query }}"</strong>.</span>
+    <span>Tente buscar por outro nome ou pelo número da Pokédex.</span>
+</div>
+{% endif %}
+
+<script>
+(function () {
+    const toggle = document.getElementById('json-toggle');
+    const data = document.getElementById('json-data');
+    if (!toggle || !data) return;
+
+    toggle.addEventListener('click', function () {
+        const isHidden = data.hidden;
+        if (isHidden) {
+            const pokemonData = {{ pokemon|tojson if pokemon else 'null' }};
+            data.textContent = pokemonData ? JSON.stringify(pokemonData, null, 2) : 'Nenhum dado';
+        }
+        data.hidden = !isHidden;
+        toggle.setAttribute('aria-expanded', String(isHidden));
+        toggle.innerHTML = isHidden
+            ? '<svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg> Ocultar dados (JSON)'
+            : '<svg class="icon" aria-hidden="true"><use href="#icon-code"></use></svg> Dados completos (JSON)';
+    });
+})();
+</script>
+
+{% endblock %}

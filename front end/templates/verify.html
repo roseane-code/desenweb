@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% set active_page = "verify" %}
+{% block title %}Verificação de E-mail · PC do Treinador{% endblock %}
+{% block content %}
+
+<div class="auth-container">
+    <div class="auth-box">
+        <span class="auth-eyebrow">Confirmação de conta</span>
+        <h2>
+            <svg class="icon" aria-hidden="true"><use href="#icon-mail"></use></svg>
+            Verificação de e-mail
+        </h2>
+        <p>Enviamos um código de 6 dígitos para <strong>{{ email }}</strong>. Digite o código abaixo para ativar sua conta.</p>
+
+        {% if not configured %}
+        <div class="warning-box" role="status">
+            <svg class="icon" aria-hidden="true"><use href="#icon-alert-triangle"></use></svg>
+            <span>SMTP não configurado. Configure o arquivo <strong>.env</strong> ou use o código exibido no console do servidor.</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('verify_email') }}" class="verify-form">
+            <div class="form-group">
+                <label for="verification-code">Código de verificação</label>
+                <input type="text" class="code-input" id="verification-code" name="code" maxlength="6" inputmode="numeric" pattern="[0-9]{6}"
+                       placeholder="000000" autocomplete="one-time-code" aria-describedby="code-hint" required>
+                <p class="field-hint" id="code-hint" style="margin-top:8px;">Digite os 6 dígitos sem espaços.</p>
+            </div>
+
+            <button type="submit" class="btn-primary btn-block">
+                <svg class="icon" aria-hidden="true"><use href="#icon-check-circle"></use></svg>
+                Verificar código
+            </button>
+        </form>
+
+        <form method="POST" action="{{ url_for('resend_verification') }}" style="margin-top: 12px;">
+            <button type="submit" class="btn-secondary btn-block">
+                <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+                Reenviar código
+            </button>
+        </form>
+
+        <div class="auth-back">
+            <a href="{{ url_for('login') }}">
+                <svg class="icon" aria-hidden="true"><use href="#icon-arrow-left"></use></svg>
+                Voltar ao login
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% set active_page = "evaluator" %}
+{% block title %}Avaliador de Times · PC do Treinador{% endblock %}
+{% block content %}
+
+<header class="page-header">
+    <h1>
+        <span class="page-icon"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg></span>
+        <span>Avaliador de Times</span>
+    </h1>
+    <p>Informe 6 Pokémon para avaliar cobertura de tipos, sinergia defensiva e índice de tanque.</p>
+</header>
+
+<div class="evaluator-section">
+    <form method="POST" action="{{ url_for('evaluator') }}">
+        <div>
+            <h3 class="section-title">
+                <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg></span>
+                Seu time
+            </h3>
+            <p class="field-hint">Use nomes ou números da Pokédex. Todos os 6 campos são obrigatórios.</p>
+
+            <div class="eval-inputs">
+                {% for i in range(6) %}
+                <div class="eval-field">
+                    <label for="eval-{{ i }}">Pokémon {{ i + 1 }}</label>
+                    <input type="text" class="eval-input" id="eval-{{ i }}" name="eval_{{ i }}"
+                           value="{{ names[i] if names|length > i else '' }}"
+                           placeholder="Ex: charizard" required>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary btn-auto">
+                <svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg>
+                Avaliar time
+            </button>
+        </div>
+    </form>
+
+    {% if evaluation %}
+    <section class="result-section" aria-labelledby="evaluated-team-title">
+        <h3 id="evaluated-team-title">
+            <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg></span>
+            Time avaliado <span class="count-pill">{{ team|length }} membros</span>
+        </h3>
+
+        <div class="team-grid">
+            {% for p in team %}
+            <article class="team-card">
+                <img src="{{ p.sprite_default }}" alt="Sprite de {{ p.name }}" width="96" height="96" loading="lazy">
+                <div class="team-card-name">#{{ p.id }} {{ p.name.title() }}</div>
+                <div class="types">
+                    {% for t in p.types %}
+                    <span class="type-{{ t }}">{{ t.upper() }}</span>
+                    {% endfor %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div class="report-box">
+            <h3>
+                <svg class="icon" aria-hidden="true"><use href="#icon-trending-up"></use></svg>
+                Resultado da avaliação
+            </h3>
+
+            <div class="report-metrics">
+                <div class="report-metric">
+                    <span class="report-value">{{ evaluation.score }}/100</span>
+                    <span class="report-label">Pontuação total</span>
+                </div>
+                <div class="report-metric">
+                    <span class="report-value">{{ evaluation.details.types_covered }}/18</span>
+                    <span class="report-label">Tipos cobertos</span>
+                </div>
+                <div class="report-metric">
+                    <span class="report-value">{{ evaluation.details.shared_weaknesses }}</span>
+                    <span class="report-label">Fraquezas compartilhadas</span>
+                </div>
+                <div class="report-metric">
+                    <span class="report-value">{{ evaluation.details.avg_tank_index }}</span>
+                    <span class="report-label">Tanque médio</span>
+                </div>
+            </div>
+
+            {% if shared_weakness_types %}
+            <p>
+                <strong>Fraquezas compartilhadas:</strong>
+                {% for t in shared_weakness_types %}<span class="type-{{ t }}">{{ t.upper() }}</span>{% endfor %}
+            </p>
+            {% endif %}
+
+            {% if common_resistance_types %}
+            <p>
+                <strong>Resistências em comum:</strong>
+                {% for t in common_resistance_types %}<span class="type-{{ t }}">{{ t.upper() }}</span>{% endfor %}
+            </p>
+            {% endif %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+{% endblock %}
